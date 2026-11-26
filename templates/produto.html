@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block topo %}<a class="voltar" href="{{ url_for('produtos') }}">‹ Voltar</a>{% endblock %}
+
+{% block conteudo %}
+  <div class="foto-grande">
+    {% if p.imagem %}
+      <img src="{{ url_for('static', filename='img/' + p.imagem) }}" alt="Foto de {{ p.nome }}">
+    {% else %}
+      <div class="sem-foto">sem foto</div>
+    {% endif %}
+  </div>
+
+  <small>Cód. {{ p.id }} · {{ p.marca }}</small>
+  <h2>{{ p.nome }}</h2>
+
+  <div class="caixa">
+    {% if p.preco_antigo %}<small>de <s>{{ p.preco_antigo | dinheiro }}</s> por</small>{% endif %}
+    <p><strong class="preco grande">{{ (p.preco * 0.9) | dinheiro }}</strong> no Pix</p>
+    <p>ou {{ p.preco | dinheiro }} em até 10x de {{ (p.preco / 10) | dinheiro }}</p>
+  </div>
+
+  {% if p.fonte_minima %}
+    {% if p.fonte_minima <= fonte %}
+      <div class="caixa compativel">
+        <b>✓ Compatível com seu PC</b>
+        <p>Sua fonte é de {{ fonte }}W e essa placa pede {{ p.fonte_minima }}W.</p>
+      </div>
+    {% else %}
+      <div class="caixa incompativel">
+        <b>! Atenção, pode não funcionar</b>
+        <p>Sua fonte é de {{ fonte }}W e essa placa pede {{ p.fonte_minima }}W.</p>
+      </div>
+    {% endif %}
+  {% endif %}
+
+  <form id="form-compra" method="post" action="{{ url_for('adicionar', id=p.id) }}">
+    <fieldset>
+      <legend>Garantia estendida</legend>
+      {% for meses, valor in garantias.items() %}
+        <label class="opcao">
+          <input type="radio" name="garantia" value="{{ meses }}" {{ 'checked' if meses == 0 }}>
+          {% if meses == 0 %}Só a garantia de fábrica{% else %}+{{ meses }} meses ({{ valor | dinheiro }}){% endif %}
+        </label>
+      {% endfor %}
+    </fieldset>
+
+    <h3>Sobre o produto</h3>
+    <p class="caixa">{{ p.descricao or "Sem descrição." }}</p>
+  </form>
+{% endblock %}
+
+{% block rodape %}
+  <div class="rodape-fixo">
+    <!-- o botão fica fora do formulário, por isso o form="form-compra" -->
+    <button class="botao areia" form="form-compra">Comprar</button>
+  </div>
+{% endblock %}

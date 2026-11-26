@@ -1,0 +1,20 @@
+
+=== usuarios (2 registros) ===
+{'id': 1, 'nome': 'Aluno Teste', 'email': 'aluno@teste.com', 'fonte_pc': 650}
+{'id': 2, 'nome': 'Outra Pessoa', 'email': 'outra@teste.com', 'fonte_pc': 650}
+
+=== produtos (8 registros) ===
+{'id': 1, 'nome': 'Placa de Vídeo MSI GeForce RTX 2080 Gaming X Trio 8GB GDDR6', 'categoria': 'Placas de vídeo', 'marca': 'MSI', 'preco': 2199.9, 'preco_antigo': 2499.9, 'fonte_minima': 650, 'imagem': 'gpu-msi-3.jpg'}
+{'id': 2, 'nome': 'Placa de Vídeo MSI GeForce RTX 2080 Ti Gaming X Trio 11GB GDDR6', 'categoria': 'Placas de vídeo', 'marca': 'MSI', 'preco': 2999.9, 'preco_antigo': 3499.9, 'fonte_minima': 650, 'imagem': 'gpu-msi-2.jpg'}
+{'id': 3, 'nome': 'Placa de Vídeo AMD Radeon RX 6800 XT 16GB GDDR6', 'categoria': 'Placas de vídeo', 'marca': 'AMD', 'preco': 3799.9, 'preco_antigo': 4299.9, 'fonte_minima': 750, 'imagem': 'gpu-6800-angle.jpg'}
+{'id': 4, 'nome': 'Placa de Vídeo AMD Radeon RX 6800 16GB GDDR6', 'categoria': 'Placas de vídeo', 'marca': 'AMD', 'preco': 2899.9, 'preco_antigo': 3499.9, 'fonte_minima': 650, 'imagem': 'gpu-6800-front.jpg'}
+{'id': 5, 'nome': 'Placa de Vídeo Sapphire Radeon HD 5570 1GB DDR3', 'categoria': 'Placas de vídeo', 'marca': 'Sapphire', 'preco': 349.9, 'preco_antigo': 399.9, 'fonte_minima': 400, 'imagem': 'gpu-sapphire.jpg'}
+{'id': 6, 'nome': 'Processador AMD Ryzen 5 2600 3.4GHz', 'categoria': 'Processadores', 'marca': 'AMD', 'preco': 699.9, 'preco_antigo': 899.9, 'fonte_minima': None, 'imagem': 'cpu-ryzen.png'}
+{'id': 7, 'nome': 'Teclado Gamer RGB com Teclas G Programáveis', 'categoria': 'Teclados', 'marca': 'Genérico', 'preco': 399.9, 'preco_antigo': 499.9, 'fonte_minima': None, 'imagem': 'keyboard.jpg'}
+{'id': 8, 'nome': 'Mouse Gamer Teste 6400 DPI', 'categoria': 'Mouses', 'marca': 'Genérico', 'preco': 129.9, 'preco_antigo': None, 'fonte_minima': None, 'imagem': None}
+
+=== pedidos (1 registros) ===
+{'id': 1, 'usuario_id': 1, 'cep': '01310100', 'frete': 0.0, 'pagamento': 'pix', 'total': 2114.82, 'data': '26/11/2026 19:29'}
+
+=== itens_pedido (1 registros) ===
+{'id': 1, 'pedido_id': 1, 'produto_id': 1, 'quantidade': 1, 'garantia': 12, 'preco_unitario': 2349.8}

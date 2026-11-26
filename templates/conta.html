@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block topo %}<h1>Minha conta</h1>{% endblock %}
+
+{% block conteudo %}
+  <div class="caixa">
+    <h2>Oi, {{ usuario.nome }}!</h2>
+    <p>{{ usuario.email }}</p>
+    <p>Fonte do seu PC: {{ usuario.fonte_pc }}W</p>
+  </div>
+
+  <h2>Meus pedidos</h2>
+  {% for p in pedidos %}
+    <a class="caixa resumo" href="{{ url_for('pedido', id=p.id) }}">
+      <p><b>CP-{{ '%05d' % p.id }}</b><span>{{ p.data }}</span></p>
+      <p><span>{{ "Pix" if p.pagamento == "pix" else "Cartão" }}</span><strong class="preco">{{ p.total | dinheiro }}</strong></p>
+    </a>
+  {% else %}
+    <p class="caixa">Você ainda não fez nenhum pedido.</p>
+  {% endfor %}
+
+  <a class="botao contorno" href="{{ url_for('novo_produto') }}">Cadastrar produto</a>
+  <a class="botao contorno" href="{{ url_for('sair') }}">Sair</a>
+{% endblock %}

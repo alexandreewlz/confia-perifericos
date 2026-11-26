@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block topo %}<h1>Pedido</h1>{% endblock %}
+
+{% block conteudo %}
+  <div class="sucesso">
+    <span class="bolinha">✓</span>
+    <h2>Pedido confirmado!</h2>
+    <p>Número do pedido: <b>CP-{{ '%05d' % pedido.id }}</b></p>
+    <small>Feito em {{ pedido.data }}</small>
+  </div>
+
+  {% if pedido.pagamento == "pix" %}
+    <div class="caixa centro">
+      <h3>Pague com Pix</h3>
+      <div class="qr-falso">QR Code de exemplo</div>
+      <p>Tempo para pagar: <b id="tempo">30:00</b></p>
+      <input id="codigo" readonly value="PIX-EXEMPLO-CONFIA-{{ pedido.id }}" aria-label="Código Pix">
+      <button class="botao areia" id="copiar">Copiar código Pix</button>
+      <small>É só uma simulação, não é um Pix de verdade.</small>
+    </div>
+  {% else %}
+    <p class="caixa">Pagamento no cartão (simulação, não pedimos os dados do cartão).</p>
+  {% endif %}
+
+  <div class="caixa resumo">
+    {% for item in itens %}
+      <p><span>{{ item.quantidade }}x {{ item.nome }}</span></p>
+    {% endfor %}
+    <p><span>Entrega</span><span>{{ "5 a 7" if pedido.frete == 0 else "2 a 3" }} dias úteis</span></p>
+    <p><span>CEP</span><span>{{ pedido.cep[:5] }}-{{ pedido.cep[5:] }}</span></p>
+    <p class="total"><span>Total</span><strong class="preco">{{ pedido.total | dinheiro }}</strong></p>
+  </div>
+
+  <a class="botao azul" href="{{ url_for('conta') }}">Acompanhar pedido</a>
+  <a class="botao contorno" href="{{ url_for('inicio') }}">Voltar à loja</a>
+
+  <script>
+    var botao = document.getElementById("copiar");
+    if (botao) {
+      botao.addEventListener("click", function () {
+        var campo = document.getElementById("codigo");
+        campo.select();
+        navigator.clipboard.writeText(campo.value).then(function () {
+          botao.textContent = "Código copiado!";
+        });
+      });
+
+      var segundos = 30 * 60;
+      setInterval(function () {
+        if (segundos > 0) segundos--;
+        var m = Math.floor(segundos / 60);
+        var s = segundos % 60;
+        document.getElementById("tempo").textContent = m + ":" + (s < 10 ? "0" + s : s);
+      }, 1000);
+    }
+  </script>
+{% endblock %}

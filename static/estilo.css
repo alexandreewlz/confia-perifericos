@@ -1,0 +1,196 @@
+/* cores do wireframe da Etapa 1 */
+:root {
+  --fundo: #0F1B33;
+  --card: #182A4A;
+  --azul: #2A5C9A;
+  --azul-claro: #8FB3D9;
+  --creme: #F2E8D5;
+  --areia: #E8B98A;
+  --verde: #7FD1B9;
+}
+
+/* a fonte dos títulos só aparece se estiver no PC (não vai pro repositório) */
+@font-face {
+  font-family: "Heavitas";
+  src: local("Heavitas"), url("fontes/Heavitas.ttf");
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #060c18;
+  color: var(--creme);
+  font-family: Inter, Arial, sans-serif;
+  font-size: 15px;
+}
+
+/* simula o tamanho do celular do wireframe (390 x 844) */
+.celular {
+  max-width: 390px;
+  height: 100vh;
+  max-height: 844px;
+  margin: 0 auto;
+  background: var(--fundo);
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, .preco, .logo b { font-family: Heavitas, Sora, sans-serif; }
+h1 { font-size: 18px; margin: 0; }
+h2 { font-size: 16px; }
+h3 { font-size: 14px; margin: 4px 0; }
+.card-lista h3 { font-family: Inter, Arial, sans-serif; }
+p { margin: 6px 0; }
+a { color: var(--azul-claro); }
+img { max-width: 100%; }
+small { display: block; color: #B7C6DA; margin: 4px 0; }
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid #22385E;
+}
+
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+
+.logo { display: flex; align-items: center; gap: 8px; }
+.logo b { display: block; font-size: 18px; }
+.logo small { margin: 0; text-transform: uppercase; letter-spacing: 2px; color: var(--azul-claro); font-size: 11px; }
+svg.simbolo { width: 40px; height: 40px; stroke-linecap: round; }
+.simbolo path:first-child { stroke: var(--azul-claro); stroke-width: 5.5; }
+.simbolo path:last-child { stroke: var(--creme); stroke-width: 3; }
+
+.voltar { text-decoration: none; font-size: 16px; padding: 12px 0; }
+
+.icone-carrinho { position: relative; width: 44px; height: 44px; padding: 10px; background: var(--card); border-radius: 12px; color: var(--creme); }
+.contador { position: absolute; top: -6px; right: -6px; background: var(--areia); color: var(--fundo); border-radius: 10px; padding: 1px 6px; font-size: 12px; font-weight: bold; }
+
+.conteudo { flex: 1; overflow-y: auto; padding: 16px; }
+
+.barra { display: flex; border-top: 1px solid #22385E; background: #13233F; padding: 8px 0 12px; }
+.barra a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; font-size: 12px; min-height: 44px; }
+.barra svg { width: 48px; height: 26px; padding: 2px; }
+.barra a.ativo { color: var(--creme); font-weight: bold; }
+.barra a.ativo svg { background: var(--azul); border-radius: 20px; }
+
+/* formulários */
+label, legend { display: block; margin: 12px 0 4px; font-weight: 600; }
+input, select, textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #2A4570;
+  background: var(--card);
+  color: var(--creme);
+  font-size: 15px;
+  font-family: inherit;
+}
+input[type=radio], input[type=checkbox] { width: 18px; min-height: 18px; margin-right: 8px; flex-shrink: 0; accent-color: var(--areia); }
+fieldset { border: 0; padding: 0; margin: 0; }
+.opcao, .check { display: flex; align-items: center; background: var(--card); border-radius: 12px; padding: 12px; margin: 6px 0; font-weight: 400; min-height: 44px; }
+
+.botao {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 10px 0;
+  padding: 13px;
+  border: 0;
+  border-radius: 12px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.areia { background: var(--areia); color: var(--fundo); }
+.azul { background: var(--azul); color: var(--creme); }
+.claro { background: var(--creme); color: var(--fundo); }
+.contorno { background: transparent; color: var(--creme); border: 2px solid var(--azul-claro); }
+
+.caixa { display: block; background: var(--card); border: 1px solid #22385E; border-radius: 12px; padding: 12px; margin: 10px 0; text-decoration: none; color: var(--creme); }
+.centro { text-align: center; }
+.aviso { background: var(--creme); color: var(--fundo); border-radius: 12px; padding: 10px; font-weight: 600; margin-top: 0; }
+.preco { color: var(--areia); font-size: 17px; }
+.preco.grande { font-size: 24px; }
+
+.selo { display: inline-block; font-size: 12px; font-weight: bold; padding: 3px 8px; border-radius: 8px; }
+.selo.areia { background: var(--areia); color: var(--fundo); }
+.selo.ok { background: #163B43; color: var(--verde); }
+.selo.alerta { background: #3A3236; color: var(--areia); }
+
+.busca { display: flex; gap: 8px; }
+.busca .botao { width: auto; margin: 0; }
+
+/* banner com uma "onda" feita só com degradê */
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 16px;
+  padding: 12px;
+  margin-top: 12px;
+  background: radial-gradient(circle at 100% 110%, var(--azul) 55%, transparent 56%) var(--card);
+}
+.banner img { width: 140px; height: 100px; object-fit: contain; background: white; border-radius: 12px; }
+.banner .botao { width: auto; display: inline-block; min-height: 44px; margin-bottom: 0; }
+
+.categorias { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.categorias a { background: var(--card); border: 1px solid #22385E; border-radius: 12px; min-height: 64px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; color: var(--creme); font-size: 13px; }
+
+.confianca { list-style: none; padding: 12px; margin: 16px 0; background: #13233F; border-radius: 12px; font-size: 14px; line-height: 1.8; }
+
+.carrossel { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.card-oferta { flex: 0 0 160px; display: flex; flex-direction: column; background: var(--card); border-radius: 12px; padding: 8px; text-decoration: none; color: var(--creme); font-size: 13px; }
+.card-oferta img { height: 100px; object-fit: contain; background: white; border-radius: 8px; margin-bottom: 6px; }
+s { color: var(--azul-claro); font-size: 12px; }
+
+.card-lista { display: flex; gap: 12px; background: var(--card); border: 1px solid #22385E; border-radius: 12px; padding: 12px; margin: 8px 0; text-decoration: none; color: var(--creme); }
+.card-lista > img, .card-lista > .sem-foto { width: 96px; height: 110px; object-fit: contain; background: white; border-radius: 8px; flex-shrink: 0; }
+.sem-foto { color: #333; display: flex; align-items: center; justify-content: center; font-size: 12px; background: white; padding: 8px; }
+
+.caminho { font-size: 13px; margin-top: 0; }
+.filtros select, .filtros input[type=search] { margin-bottom: 8px; }
+.filtros .check { margin: 0; }
+
+.foto-grande { background: white; border-radius: 16px; height: 220px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.foto-grande img { max-height: 210px; }
+.compativel { border-color: var(--verde); color: var(--verde); }
+.incompativel { border-color: var(--areia); color: var(--areia); }
+/* botão Comprar preso embaixo */
+.rodape-fixo { background: #13233F; border-top: 1px solid #22385E; padding: 0 16px; }
+
+.etapas { display: flex; justify-content: space-between; list-style: none; padding: 0; margin-top: 0; font-size: 13px; }
+.etapas .feita { color: var(--verde); }
+.etapas .atual { color: var(--areia); font-weight: bold; }
+
+.quantidade { display: flex; align-items: center; gap: 8px; }
+.quantidade button { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid #2A4570; background: transparent; color: var(--creme); font-size: 18px; cursor: pointer; }
+.quantidade button:disabled { opacity: 0.4; cursor: default; }
+.quantidade .remover { font-size: 13px; }
+
+.certo { color: var(--verde); }
+.errado { color: var(--areia); }
+
+.resumo p { display: flex; justify-content: space-between; gap: 8px; }
+.total { border-top: 1px solid #2A4570; padding-top: 8px; font-weight: bold; }
+
+.sucesso { text-align: center; }
+.bolinha { display: inline-block; width: 72px; height: 72px; line-height: 72px; border-radius: 50%; background: var(--verde); color: var(--fundo); font-size: 36px; }
+/* QR de mentira, só para mostrar o lugar */
+.qr-falso {
+  width: 150px;
+  height: 150px;
+  margin: 10px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fundo);
+  font-weight: bold;
+  border: 10px solid var(--creme);
+  background: repeating-conic-gradient(#c9c1b0 0% 25%, #F2E8D5 0% 50%) 0 0 / 20px 20px;
+}

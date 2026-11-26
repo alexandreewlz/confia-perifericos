@@ -1,0 +1,5 @@
+__pycache__/
+confia.db
+.venv/
+# a licença da fonte não deixa publicar o arquivo
+static/fontes/

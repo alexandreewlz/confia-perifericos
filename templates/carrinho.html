@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block topo %}<h1>Carrinho</h1>{% endblock %}
+
+{% block conteudo %}
+  <ol class="etapas">
+    <li class="feita">1 Carrinho</li>
+    <li class="atual">2 Entrega</li>
+    <li>3 Pagamento</li>
+  </ol>
+
+  {% if not itens %}
+    <p class="caixa">Seu carrinho está vazio. <a href="{{ url_for('produtos') }}">Ver produtos</a></p>
+  {% else %}
+    {% for item in itens %}
+      <div class="card-lista">
+        {% if item.produto.imagem %}
+          <img src="{{ url_for('static', filename='img/' + item.produto.imagem) }}" alt="">
+        {% else %}
+          <div class="sem-foto">sem foto</div>
+        {% endif %}
+        <div>
+          <h3>{{ item.produto.nome }}</h3>
+          {% if item.garantia %}<small>+ Garantia estendida de {{ item.garantia }} meses</small>{% endif %}
+          <p>{{ item.preco | dinheiro }} cada</p>
+          <div class="quantidade">
+            <form method="post" action="{{ url_for('mudar_carrinho', id=item.produto.id, acao='menos') }}">
+              <button aria-label="Diminuir" {{ 'disabled' if item.qtd == 1 }}>−</button>
+            </form>
+            <b>{{ item.qtd }}</b>
+            <form method="post" action="{{ url_for('mudar_carrinho', id=item.produto.id, acao='mais') }}">
+              <button aria-label="Aumentar">+</button>
+            </form>
+            <form method="post" action="{{ url_for('mudar_carrinho', id=item.produto.id, acao='remover') }}">
+              <button class="remover">Remover</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <!-- o mesmo formulário calcula o total (GET) e finaliza a compra (POST) -->
+    <form action="{{ url_for('carrinho') }}">
+      <label for="cep">CEP de entrega</label>
+      <input id="cep" name="cep" value="{{ cep }}" placeholder="01310-100" maxlength="9" inputmode="numeric">
+      <small id="aviso-cep"></small>
+
+      <fieldset>
+        <legend>Frete</legend>
+        <label class="opcao"><input type="radio" name="frete" value="economica" {{ 'checked' if frete == 'economica' }}> Econômica (5 a 7 dias úteis) - Grátis</label>
+        <label class="opcao"><input type="radio" name="frete" value="expressa" {{ 'checked' if frete == 'expressa' }}> Expressa (2 a 3 dias úteis) - R$ 39,90</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Forma de pagamento</legend>
+        <label class="opcao"><input type="radio" name="pagamento" value="pix" {{ 'checked' if pagamento == 'pix' }}> Pix com 10% de desconto</label>
+        <label class="opcao"><input type="radio" name="pagamento" value="cartao" {{ 'checked' if pagamento == 'cartao' }}> Cartão em até 10x (simulação)</label>
+      </fieldset>
+
+      <button class="botao contorno">Atualizar total</button>
+
+      <div class="caixa resumo">
+        <p><span>Subtotal</span><span>{{ subtotal | dinheiro }}</span></p>
+        <p><span>Frete</span><span>{{ valor_frete | dinheiro }}</span></p>
+        <p><span>Desconto</span><span>- {{ desconto | dinheiro }}</span></p>
+        <p class="total"><span>Total</span><strong class="preco">{{ total | dinheiro }}</strong></p>
+      </div>
+
+      <button class="botao areia" formmethod="post" formaction="{{ url_for('finalizar') }}">Finalizar compra</button>
+    </form>
+
+    <script>
+      var campo = document.getElementById("cep");
+      var aviso = document.getElementById("aviso-cep");
+
+      // avisa na hora se o CEP tem os 8 números
+      function conferirCep() {
+        var numeros = campo.value.replace(/\D/g, "");
+        if (numeros.length == 0) {
+          aviso.textContent = "";
+        } else if (numeros.length == 8) {
+          aviso.textContent = "✓ CEP no formato certo";
+          aviso.className = "certo";
+        } else {
+          aviso.textContent = "Faltam números no CEP";
+          aviso.className = "errado";
+        }
+      }
+      campo.addEventListener("input", conferirCep);
+      conferirCep();
+
+      // quando troca o frete ou o pagamento, atualiza o total sozinho
+      var opcoes = document.querySelectorAll("input[type=radio]");
+      for (var i = 0; i < opcoes.length; i++) {
+        opcoes[i].addEventListener("change", function () {
+          this.form.submit();
+        });
+      }
+    </script>
+  {% endif %}
+{% endblock %}

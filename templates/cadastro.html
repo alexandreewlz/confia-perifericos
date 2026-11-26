@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block topo %}<h1>Criar conta</h1>{% endblock %}
+
+{% block conteudo %}
+  <form method="post">
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" required>
+
+    <label for="email">E-mail</label>
+    <input id="email" type="email" name="email" required>
+
+    <label for="senha">Senha (mínimo 6 caracteres)</label>
+    <input id="senha" type="password" name="senha" minlength="6" required>
+
+    <label for="fonte">Potência da fonte do seu PC (em W)</label>
+    <input id="fonte" type="number" name="fonte" value="650" min="200" max="2000">
+    <small>Usamos isso pra avisar se a peça é compatível. Se não souber, deixe 650.</small>
+
+    <button class="botao azul">Cadastrar</button>
+  </form>
+  <p>Já tem conta? <a href="{{ url_for('login') }}">Entrar</a></p>
+{% endblock %}

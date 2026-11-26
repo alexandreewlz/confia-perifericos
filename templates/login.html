@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block topo %}<h1>Entrar</h1>{% endblock %}
+
+{% block conteudo %}
+  <form method="post">
+    <label for="email">E-mail</label>
+    <input id="email" type="email" name="email" required>
+
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" name="senha" required>
+
+    <button class="botao azul">Entrar</button>
+  </form>
+  <p>Ainda não tem conta? <a href="{{ url_for('cadastro') }}">Cadastre-se</a></p>
+{% endblock %}

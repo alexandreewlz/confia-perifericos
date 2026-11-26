@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confia Periféricos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+<div class="celular">
+
+  <header class="topo">
+    {% block topo %}{% endblock %}
+    <a class="icone-carrinho" href="{{ url_for('carrinho') }}" aria-label="Carrinho com {{ total_carrinho }} itens">
+      <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>
+      <span class="contador">{{ total_carrinho }}</span>
+    </a>
+  </header>
+
+  <main class="conteudo">
+    <!-- mensagens de aviso (feedback para o usuário) -->
+    {% for mensagem in get_flashed_messages() %}
+      <p class="aviso" role="status">{{ mensagem }}</p>
+    {% endfor %}
+
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  {% block rodape %}{% endblock %}
+
+  <nav class="barra">
+    <a href="{{ url_for('inicio') }}" class="{{ 'ativo' if request.endpoint == 'inicio' }}">
+      <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>Início</a>
+    <a href="{{ url_for('produtos') }}" class="{{ 'ativo' if request.endpoint in ['produtos', 'produto'] }}">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Produtos</a>
+    <a href="{{ url_for('favoritos') }}" class="{{ 'ativo' if request.endpoint == 'favoritos' }}">
+      <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Favoritos</a>
+    <a href="{{ url_for('carrinho') }}" class="{{ 'ativo' if request.endpoint == 'carrinho' }}">
+      <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>Carrinho</a>
+    <a href="{{ url_for('conta') }}" class="{{ 'ativo' if request.endpoint in ['conta', 'login', 'cadastro', 'pedido'] }}">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/></svg>Conta</a>
+  </nav>
+</div>
+</body>
+</html>

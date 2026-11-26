@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block topo %}<h1>{{ categoria or "Produtos" }}</h1>{% endblock %}
+
+{% block conteudo %}
+  <p class="caminho"><a href="{{ url_for('inicio') }}">Início</a> › {{ categoria or "Todos os produtos" }}</p>
+
+  <!-- filtros: o formulário manda tudo pela URL -->
+  <form class="filtros">
+    <input type="search" name="busca" value="{{ busca }}" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome">
+    <select name="categoria" aria-label="Categoria">
+      <option value="">Todas as categorias</option>
+      {% for c in categorias %}
+        <option {{ 'selected' if c == categoria }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select name="marca" aria-label="Marca">
+      <option value="">Todas as marcas</option>
+      {% for m in marcas %}
+        <option {{ 'selected' if m.marca == marca }}>{{ m.marca }}</option>
+      {% endfor %}
+    </select>
+    <select name="ordem" aria-label="Ordenar">
+      <option value="">Ordem de cadastro</option>
+      <option value="menor" {{ 'selected' if ordem == 'menor' }}>Menor preço</option>
+      <option value="maior" {{ 'selected' if ordem == 'maior' }}>Maior preço</option>
+    </select>
+    <label class="check">
+      <input type="checkbox" name="compativel" value="1" {{ 'checked' if compativel }}>
+      Só o que é compatível com meu PC (fonte {{ fonte }}W)
+    </label>
+    <button class="botao azul">Filtrar</button>
+  </form>
+
+  <p>{{ produtos | length }} resultado(s)</p>
+
+  {% for p in produtos %}
+    <a class="card-lista" href="{{ url_for('produto', id=p.id) }}">
+      {% if p.imagem %}
+        <img src="{{ url_for('static', filename='img/' + p.imagem) }}" alt="">
+      {% else %}
+        <div class="sem-foto">sem foto</div>
+      {% endif %}
+      <div>
+        {% if p.fonte_minima and p.fonte_minima > fonte %}
+          <span class="selo alerta">! Precisa de fonte {{ p.fonte_minima }}W</span>
+        {% elif p.fonte_minima %}
+          <span class="selo ok">✓ Compatível</span>
+        {% endif %}
+        <h3>{{ p.nome }}</h3>
+        {% if p.preco_antigo %}<s>{{ p.preco_antigo | dinheiro }}</s>{% endif %}
+        <p><strong class="preco">{{ (p.preco * 0.9) | dinheiro }}</strong> no Pix</p>
+        <small>ou 10x de {{ (p.preco / 10) | dinheiro }}</small>
+      </div>
+    </a>
+  {% else %}
+    <p class="caixa">Não achamos nada com esses filtros. <a href="{{ url_for('produtos') }}">Limpar filtros</a></p>
+  {% endfor %}
+
+  <a class="botao contorno" href="{{ url_for('novo_produto') }}">+ Cadastrar produto</a>
+{% endblock %}
