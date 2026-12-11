@@ -28,6 +28,7 @@
       <p><span>{{ item.quantidade }}x {{ item.nome }}</span></p>
     {% endfor %}
     <p><span>Entrega</span><span>{{ "5 a 7" if pedido.frete == 0 else "2 a 3" }} dias úteis</span></p>
+    {% if pedido.endereco %}<p><span>Endereço</span><span>{{ pedido.endereco }}</span></p>{% endif %}
     <p><span>CEP</span><span>{{ pedido.cep[:5] }}-{{ pedido.cep[5:] }}</span></p>
     <p class="total"><span>Total</span><strong class="preco">{{ pedido.total | dinheiro }}</strong></p>
   </div>

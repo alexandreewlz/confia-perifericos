@@ -1,5 +1,9 @@
 __pycache__/
 confia.db
 .venv/
+venv/
+.pytest_cache/
+# fotos enviadas pelo administrador (ficam só no servidor)
+static/uploads/
 # a licença da fonte não deixa publicar o arquivo
 static/fontes/

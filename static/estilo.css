@@ -194,3 +194,32 @@ s { color: var(--azul-claro); font-size: 12px; }
   border: 10px solid var(--creme);
   background: repeating-conic-gradient(#c9c1b0 0% 25%, #F2E8D5 0% 50%) 0 0 / 20px 20px;
 }
+
+/* ---------- Etapa 3 ---------- */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--areia);
+  outline-offset: 2px;
+}
+
+.estrelas { color: var(--areia); letter-spacing: 1px; }
+.selo.ok { margin-left: 4px; }
+
+/* galeria do produto */
+.miniaturas { display: flex; gap: 8px; margin-bottom: 8px; overflow-x: auto; }
+.miniaturas button { flex: 0 0 64px; height: 64px; padding: 4px; border: 2px solid transparent; border-radius: 10px; background: white; cursor: pointer; }
+.miniaturas button.ativa { border-color: var(--areia); }
+.miniaturas img { width: 100%; height: 100%; object-fit: contain; }
+
+.avaliacao p { margin: 4px 0; }
+
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+
+.botao.pequeno { min-height: 44px; padding: 8px; font-size: 13px; margin: 6px 0 0; }
+.card-lista h3 a { color: inherit; text-decoration: none; }
+.foto-link { flex-shrink: 0; }
+.foto-link img, .foto-link .sem-foto { width: 96px; height: 110px; object-fit: contain; background: white; border-radius: 8px; }
+
+.fotos-atuais { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.foto-atual { background: var(--card); border-radius: 12px; padding: 8px; margin: 0; font-weight: 400; font-size: 13px; }
+.foto-atual img { height: 80px; width: 100%; object-fit: contain; background: white; border-radius: 8px; }
+.foto-atual span { display: flex; align-items: center; margin-top: 6px; min-height: 28px; }

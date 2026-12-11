@@ -3,13 +3,24 @@
 import os
 import sqlite3
 
-CAMINHO = os.path.join(os.path.dirname(__file__), "confia.db")
+from werkzeug.security import generate_password_hash
+
+# o caminho pode ser trocado pela variável CONFIA_DB (usado nos testes e na hospedagem)
+CAMINHO = os.environ.get("CONFIA_DB") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "confia.db")
 
 
 def conectar():
     conexao = sqlite3.connect(CAMINHO)
     conexao.row_factory = sqlite3.Row  # para acessar as colunas pelo nome
+    conexao.execute("PRAGMA foreign_keys = ON")  # o SQLite só confere as chaves estrangeiras se pedirmos
     return conexao
+
+
+def adicionar_coluna(conexao, tabela, coluna, definicao):
+    # bancos criados na Etapa 2 não têm as colunas novas, então a gente acrescenta
+    colunas = [c["name"] for c in conexao.execute("PRAGMA table_info(" + tabela + ")")]
+    if coluna not in colunas:
+        conexao.execute("ALTER TABLE " + tabela + " ADD COLUMN " + coluna + " " + definicao)
 
 
 def criar_banco():
@@ -20,7 +31,8 @@ def criar_banco():
         nome TEXT NOT NULL,
         email TEXT NOT NULL UNIQUE,
         senha TEXT NOT NULL,
-        fonte_pc INTEGER NOT NULL DEFAULT 650
+        fonte_pc INTEGER NOT NULL DEFAULT 650,
+        admin INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS produtos (
@@ -32,7 +44,8 @@ def criar_banco():
         preco_antigo REAL,
         fonte_minima INTEGER,
         imagem TEXT,
-        descricao TEXT
+        descricao TEXT,
+        ativo INTEGER NOT NULL DEFAULT 1
     );
 
     CREATE TABLE IF NOT EXISTS pedidos (
@@ -43,6 +56,7 @@ def criar_banco():
         pagamento TEXT NOT NULL,
         total REAL NOT NULL,
         data TEXT NOT NULL,
+        endereco TEXT,
         FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
     );
 
@@ -56,7 +70,41 @@ def criar_banco():
         FOREIGN KEY (pedido_id) REFERENCES pedidos (id),
         FOREIGN KEY (produto_id) REFERENCES produtos (id)
     );
+
+    CREATE TABLE IF NOT EXISTS favoritos (
+        usuario_id INTEGER NOT NULL,
+        produto_id INTEGER NOT NULL,
+        data TEXT NOT NULL,
+        PRIMARY KEY (usuario_id, produto_id),
+        FOREIGN KEY (usuario_id) REFERENCES usuarios (id),
+        FOREIGN KEY (produto_id) REFERENCES produtos (id)
+    );
+
+    CREATE TABLE IF NOT EXISTS avaliacoes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        usuario_id INTEGER NOT NULL,
+        produto_id INTEGER NOT NULL,
+        nota INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5),
+        comentario TEXT,
+        data TEXT NOT NULL,
+        UNIQUE (usuario_id, produto_id),
+        FOREIGN KEY (usuario_id) REFERENCES usuarios (id),
+        FOREIGN KEY (produto_id) REFERENCES produtos (id)
+    );
+
+    CREATE TABLE IF NOT EXISTS imagens_produto (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        produto_id INTEGER NOT NULL,
+        arquivo TEXT NOT NULL,
+        ordem INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY (produto_id) REFERENCES produtos (id)
+    );
     """)
+
+    # colunas que entraram na Etapa 3 (para quem já tinha um confia.db antigo)
+    adicionar_coluna(conexao, "usuarios", "admin", "INTEGER NOT NULL DEFAULT 0")
+    adicionar_coluna(conexao, "produtos", "ativo", "INTEGER NOT NULL DEFAULT 1")
+    adicionar_coluna(conexao, "pedidos", "endereco", "TEXT")
 
     # só coloca os produtos de exemplo se a tabela estiver vazia
     quantidade = conexao.execute("SELECT COUNT(*) FROM produtos").fetchone()[0]
@@ -81,5 +129,34 @@ def criar_banco():
             (nome, categoria, marca, preco, preco_antigo, fonte_minima, imagem, descricao)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)""", produtos)
 
+    # toda foto de capa também entra na galeria (serve para os bancos da Etapa 2)
+    conexao.execute("""INSERT INTO imagens_produto (produto_id, arquivo, ordem)
+        SELECT id, imagem, 0 FROM produtos
+        WHERE imagem IS NOT NULL
+          AND id NOT IN (SELECT produto_id FROM imagens_produto)""")
+
+    # segunda foto da MSI RTX 2080 (só no banco novo, para a galeria ter mais de uma foto)
+    if quantidade == 0:
+        msi = conexao.execute("SELECT id FROM produtos WHERE imagem = 'gpu-msi-3.jpg'").fetchone()
+        if msi:
+            conexao.execute("INSERT INTO imagens_produto (produto_id, arquivo, ordem) VALUES (?, 'gpu-msi-1.jpg', 1)",
+                            (msi["id"],))
+
+    criar_usuarios_de_exemplo(conexao)
     conexao.commit()
     conexao.close()
+
+
+def criar_usuarios_de_exemplo(conexao):
+    # contas para o professor testar. Na hospedagem dá para trocar pelas variáveis de ambiente.
+    contas = [
+        ("Administrador", os.environ.get("ADMIN_EMAIL", "admin@confia.com"),
+         os.environ.get("ADMIN_SENHA", "admin123"), 1),
+        ("Professor Teste", os.environ.get("CLIENTE_EMAIL", "professor@confia.com"),
+         os.environ.get("CLIENTE_SENHA", "professor123"), 0),
+    ]
+    for nome, email, senha, admin in contas:
+        existe = conexao.execute("SELECT id FROM usuarios WHERE email = ?", (email.lower(),)).fetchone()
+        if existe is None:
+            conexao.execute("INSERT INTO usuarios (nome, email, senha, fonte_pc, admin) VALUES (?, ?, ?, 650, ?)",
+                            (nome, email.lower(), generate_password_hash(senha), admin))

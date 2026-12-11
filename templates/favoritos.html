@@ -3,6 +3,38 @@
 {% block topo %}<h1>Favoritos</h1>{% endblock %}
 
 {% block conteudo %}
-  <p class="caixa">Essa parte ainda não está pronta. Vou fazer na próxima etapa.</p>
-  <a class="botao azul" href="{{ url_for('produtos') }}">Ver produtos</a>
+  {% if not usuario_atual %}
+    <p class="caixa">Entre na sua conta para salvar e ver seus produtos favoritos.</p>
+    <a class="botao azul" href="{{ url_for('login') }}">Entrar</a>
+    <a class="botao contorno" href="{{ url_for('cadastro') }}">Criar conta</a>
+  {% else %}
+    <p>{{ produtos | length }} produto(s) salvo(s)</p>
+    {% for p in produtos %}
+      <div class="card-lista">
+        <a href="{{ url_for('produto', id=p.id) }}" class="foto-link" aria-label="Ver {{ p.nome }}">
+          {% if p.imagem %}
+            <img src="{{ url_imagem(p.imagem) }}" alt="">
+          {% else %}
+            <div class="sem-foto">sem foto</div>
+          {% endif %}
+        </a>
+        <div>
+          {% if p.fonte_minima and p.fonte_minima > fonte %}
+            <span class="selo alerta">! Precisa de fonte {{ p.fonte_minima }}W</span>
+          {% elif p.fonte_minima %}
+            <span class="selo ok">✓ Compatível</span>
+          {% endif %}
+          <h3><a href="{{ url_for('produto', id=p.id) }}">{{ p.nome }}</a></h3>
+          <p><strong class="preco">{{ (p.preco * 0.9) | dinheiro }}</strong> no Pix</p>
+          <form method="post" action="{{ url_for('alternar_favorito', id=p.id) }}">
+            <input type="hidden" name="de" value="favoritos">
+            <button class="botao contorno pequeno">♥ Tirar dos favoritos</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <p class="caixa">Você ainda não salvou nenhum produto. Toque em “Salvar nos favoritos” na página do produto.</p>
+    {% endfor %}
+    <a class="botao azul" href="{{ url_for('produtos') }}">Ver produtos</a>
+  {% endif %}
 {% endblock %}

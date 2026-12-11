@@ -13,15 +13,17 @@
     <button class="botao azul">Buscar</button>
   </form>
 
-  <section class="banner">
-    <div>
-      <span class="selo areia">Oferta da semana</span>
-      <h2>MSI RTX 2080</h2>
-      <p><strong class="preco">R$ 1.979,91</strong> no Pix</p>
-      <a class="botao claro" href="{{ url_for('produto', id=1) }}">Ver oferta</a>
-    </div>
-    <img src="{{ url_for('static', filename='img/gpu-msi-3.jpg') }}" alt="Placa de vídeo MSI RTX 2080">
-  </section>
+  {% if destaque %}
+    <section class="banner">
+      <div>
+        <span class="selo areia">Oferta da semana</span>
+        <h2>{{ destaque.nome | nome_curto | truncate(34) }}</h2>
+        <p><strong class="preco">{{ (destaque.preco * 0.9) | dinheiro }}</strong> no Pix</p>
+        <a class="botao claro" href="{{ url_for('produto', id=destaque.id) }}">Ver oferta</a>
+      </div>
+      <img src="{{ url_imagem(destaque.imagem) }}" alt="{{ destaque.nome }}">
+    </section>
+  {% endif %}
 
   <h2>Categorias</h2>
   <div class="categorias">
@@ -40,12 +42,18 @@
   <div class="carrossel">
     {% for p in ofertas %}
       <a class="card-oferta" href="{{ url_for('produto', id=p.id) }}">
-        <img src="{{ url_for('static', filename='img/' + p.imagem) }}" alt="">
+        {% if p.imagem %}
+          <img src="{{ url_imagem(p.imagem) }}" alt="">
+        {% else %}
+          <div class="sem-foto">sem foto</div>
+        {% endif %}
         <span>{{ p.nome }}</span>
         <s>{{ p.preco_antigo | dinheiro }}</s>
         <strong class="preco">{{ (p.preco * 0.9) | dinheiro }}</strong>
         <small>no Pix</small>
       </a>
+    {% else %}
+      <p class="caixa">Nenhuma oferta no momento.</p>
     {% endfor %}
   </div>
 {% endblock %}

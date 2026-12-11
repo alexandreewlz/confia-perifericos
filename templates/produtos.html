@@ -24,6 +24,7 @@
       <option value="">Ordem de cadastro</option>
       <option value="menor" {{ 'selected' if ordem == 'menor' }}>Menor preço</option>
       <option value="maior" {{ 'selected' if ordem == 'maior' }}>Maior preço</option>
+      <option value="nota" {{ 'selected' if ordem == 'nota' }}>Melhor avaliados</option>
     </select>
     <label class="check">
       <input type="checkbox" name="compativel" value="1" {{ 'checked' if compativel }}>
@@ -37,7 +38,7 @@
   {% for p in produtos %}
     <a class="card-lista" href="{{ url_for('produto', id=p.id) }}">
       {% if p.imagem %}
-        <img src="{{ url_for('static', filename='img/' + p.imagem) }}" alt="">
+        <img src="{{ url_imagem(p.imagem) }}" alt="">
       {% else %}
         <div class="sem-foto">sem foto</div>
       {% endif %}
@@ -48,6 +49,9 @@
           <span class="selo ok">✓ Compatível</span>
         {% endif %}
         <h3>{{ p.nome }}</h3>
+        {% if p.qtd_avaliacoes %}
+          <small><span class="estrelas" role="img" aria-label="Nota média {{ p.media }} de 5">{{ p.media | estrelas }}</span> ({{ p.qtd_avaliacoes }})</small>
+        {% endif %}
         {% if p.preco_antigo %}<s>{{ p.preco_antigo | dinheiro }}</s>{% endif %}
         <p><strong class="preco">{{ (p.preco * 0.9) | dinheiro }}</strong> no Pix</p>
         <small>ou 10x de {{ (p.preco / 10) | dinheiro }}</small>
@@ -57,5 +61,7 @@
     <p class="caixa">Não achamos nada com esses filtros. <a href="{{ url_for('produtos') }}">Limpar filtros</a></p>
   {% endfor %}
 
-  <a class="botao contorno" href="{{ url_for('novo_produto') }}">+ Cadastrar produto</a>
+  {% if usuario_atual and usuario_atual.admin %}
+    <a class="botao contorno" href="{{ url_for('novo_produto') }}">+ Cadastrar produto</a>
+  {% endif %}
 {% endblock %}

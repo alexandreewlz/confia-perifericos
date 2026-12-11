@@ -15,7 +15,7 @@
     {% for item in itens %}
       <div class="card-lista">
         {% if item.produto.imagem %}
-          <img src="{{ url_for('static', filename='img/' + item.produto.imagem) }}" alt="">
+          <img src="{{ url_imagem(item.produto.imagem) }}" alt="">
         {% else %}
           <div class="sem-foto">sem foto</div>
         {% endif %}
@@ -43,7 +43,32 @@
     <form action="{{ url_for('carrinho') }}">
       <label for="cep">CEP de entrega</label>
       <input id="cep" name="cep" value="{{ cep }}" placeholder="01310-100" maxlength="9" inputmode="numeric">
-      <small id="aviso-cep"></small>
+      <small id="aviso-cep" aria-live="polite"></small>
+
+      <label for="logradouro">Rua</label>
+      <input id="logradouro" name="logradouro" value="{{ endereco.logradouro }}" maxlength="100" autocomplete="address-line1">
+      <div class="duas-colunas">
+        <div>
+          <label for="numero">Número</label>
+          <input id="numero" name="numero" value="{{ endereco.numero }}" maxlength="20">
+        </div>
+        <div>
+          <label for="complemento">Complemento</label>
+          <input id="complemento" name="complemento" value="{{ endereco.complemento }}" maxlength="100" placeholder="Apto, bloco...">
+        </div>
+      </div>
+      <label for="bairro">Bairro</label>
+      <input id="bairro" name="bairro" value="{{ endereco.bairro }}" maxlength="100">
+      <div class="duas-colunas">
+        <div>
+          <label for="cidade">Cidade</label>
+          <input id="cidade" name="cidade" value="{{ endereco.cidade }}" maxlength="100">
+        </div>
+        <div>
+          <label for="uf">UF</label>
+          <input id="uf" name="uf" value="{{ endereco.uf }}" maxlength="2" placeholder="SP">
+        </div>
+      </div>
 
       <fieldset>
         <legend>Frete</legend>
@@ -73,21 +98,64 @@
       var campo = document.getElementById("cep");
       var aviso = document.getElementById("aviso-cep");
 
+      var ultimoCep = "";
+
+      function preencher(id, valor) {
+        if (valor) document.getElementById(id).value = valor;
+      }
+
+      // consulta o endereço no ViaCEP. Se a consulta falhar, a pessoa preenche à mão.
+      function buscarEndereco(numeros) {
+        if (numeros === ultimoCep) return;
+        ultimoCep = numeros;
+        aviso.textContent = "Buscando o endereço...";
+        aviso.className = "";
+        fetch("https://viacep.com.br/ws/" + numeros + "/json/")
+          .then(function (resposta) {
+            if (!resposta.ok) throw new Error("consulta falhou");
+            return resposta.json();
+          })
+          .then(function (dados) {
+            if (numeros !== ultimoCep) return;  // a pessoa já mudou o CEP
+            if (dados.erro) {
+              aviso.textContent = "CEP não encontrado. Confira os números ou preencha o endereço à mão.";
+              aviso.className = "errado";
+              return;
+            }
+            preencher("logradouro", dados.logradouro);
+            preencher("bairro", dados.bairro);
+            preencher("cidade", dados.localidade);
+            preencher("uf", dados.uf);
+            aviso.textContent = "✓ Endereço encontrado. Falta só o número.";
+            aviso.className = "certo";
+          })
+          .catch(function () {
+            if (numeros !== ultimoCep) return;
+            aviso.textContent = "Não deu para buscar o endereço agora. Preencha à mão.";
+            aviso.className = "errado";
+          });
+      }
+
       // avisa na hora se o CEP tem os 8 números
-      function conferirCep() {
+      function conferirCep(buscar) {
         var numeros = campo.value.replace(/\D/g, "");
+        if (numeros.length != 8) ultimoCep = "";
         if (numeros.length == 0) {
           aviso.textContent = "";
         } else if (numeros.length == 8) {
-          aviso.textContent = "✓ CEP no formato certo";
-          aviso.className = "certo";
+          if (buscar) {
+            buscarEndereco(numeros);
+          } else {
+            aviso.textContent = "✓ CEP no formato certo";
+            aviso.className = "certo";
+          }
         } else {
           aviso.textContent = "Faltam números no CEP";
           aviso.className = "errado";
         }
       }
-      campo.addEventListener("input", conferirCep);
-      conferirCep();
+      campo.addEventListener("input", function () { conferirCep(true); });
+      conferirCep(false);
 
       // quando troca o frete ou o pagamento, atualiza o total sozinho
       var opcoes = document.querySelectorAll("input[type=radio]");

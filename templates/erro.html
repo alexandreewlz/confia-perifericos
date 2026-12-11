@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block topo %}<h1>Ops</h1>{% endblock %}
+
+{% block conteudo %}
+  <div class="sucesso">
+    <h2>Erro {{ codigo }}</h2>
+    <p>{{ mensagem }}</p>
+  </div>
+  <a class="botao azul" href="{{ url_for('inicio') }}">Voltar ao início</a>
+  <a class="botao contorno" href="{{ url_for('produtos') }}">Ver produtos</a>
+{% endblock %}

@@ -3,16 +3,33 @@
 {% block topo %}<a class="voltar" href="{{ url_for('produtos') }}">‹ Voltar</a>{% endblock %}
 
 {% block conteudo %}
+  <!-- galeria: foto grande + miniaturas (as miniaturas só aparecem quando há mais de uma foto) -->
   <div class="foto-grande">
-    {% if p.imagem %}
-      <img src="{{ url_for('static', filename='img/' + p.imagem) }}" alt="Foto de {{ p.nome }}">
+    {% if imagens %}
+      <img id="foto-principal" src="{{ url_imagem(imagens[0].arquivo) }}" alt="Foto de {{ p.nome }}">
     {% else %}
       <div class="sem-foto">sem foto</div>
     {% endif %}
   </div>
+  {% if imagens | length > 1 %}
+    <div class="miniaturas" role="group" aria-label="Fotos do produto">
+      {% for img in imagens %}
+        <button type="button" data-foto="{{ url_imagem(img.arquivo) }}" class="{{ 'ativa' if loop.first }}"
+                aria-label="Ver foto {{ loop.index }} de {{ imagens | length }}">
+          <img src="{{ url_imagem(img.arquivo) }}" alt="">
+        </button>
+      {% endfor %}
+    </div>
+  {% endif %}
 
   <small>Cód. {{ p.id }} · {{ p.marca }}</small>
   <h2>{{ p.nome }}</h2>
+  {% if resumo.qtd %}
+    <p><a href="#avaliacoes"><span class="estrelas" role="img" aria-label="Nota média {{ resumo.media }} de 5">{{ resumo.media | estrelas }}</span>
+      {{ resumo.media }} ({{ resumo.qtd }} {{ 'avaliação' if resumo.qtd == 1 else 'avaliações' }})</a></p>
+  {% else %}
+    <small>Ainda sem avaliações</small>
+  {% endif %}
 
   <div class="caixa">
     {% if p.preco_antigo %}<small>de <s>{{ p.preco_antigo | dinheiro }}</s> por</small>{% endif %}
@@ -48,6 +65,72 @@
     <h3>Sobre o produto</h3>
     <p class="caixa">{{ p.descricao or "Sem descrição." }}</p>
   </form>
+
+  <form method="post" action="{{ url_for('alternar_favorito', id=p.id) }}">
+    <input type="hidden" name="de" value="produto">
+    <button class="botao contorno">{{ '♥ Nos favoritos (tirar)' if favorito else '♡ Salvar nos favoritos' }}</button>
+  </form>
+
+  <h3 id="avaliacoes">Avaliações</h3>
+  {% for a in avaliacoes %}
+    <div class="caixa avaliacao">
+      <p>
+        <span class="estrelas" role="img" aria-label="Nota {{ a.nota }} de 5">{{ a.nota | estrelas }}</span>
+        {% if a.comprou %}<span class="selo ok">✓ Compra verificada</span>{% endif %}
+      </p>
+      {% if a.comentario %}<p>{{ a.comentario }}</p>{% endif %}
+      <small>{{ a.nome.split()[0] }} · {{ a.data }}</small>
+    </div>
+  {% else %}
+    <p class="caixa">Ninguém avaliou esse produto ainda.</p>
+  {% endfor %}
+
+  {% if usuario_atual %}
+    <form method="post" action="{{ url_for('avaliar', id=p.id) }}" class="caixa">
+      <b>{{ 'Editar minha avaliação' if minha else 'Deixe sua avaliação' }}</b>
+      <label for="nota">Nota</label>
+      <select id="nota" name="nota" required>
+        <option value="">Escolha uma nota</option>
+        {% for n in [5, 4, 3, 2, 1] %}
+          <option value="{{ n }}" {{ 'selected' if minha and minha.nota == n }}>{{ n }} {{ '★' * n }}</option>
+        {% endfor %}
+      </select>
+      <label for="comentario">Comentário (opcional)</label>
+      <textarea id="comentario" name="comentario" rows="3" maxlength="500">{{ minha.comentario if minha and minha.comentario }}</textarea>
+      <button class="botao azul">Salvar avaliação</button>
+    </form>
+    {% if minha %}
+      <form method="post" action="{{ url_for('excluir_avaliacao', id=p.id) }}">
+        <button class="botao contorno">Apagar minha avaliação</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <p class="caixa"><a href="{{ url_for('login') }}">Entre na sua conta</a> para avaliar esse produto.</p>
+  {% endif %}
+
+  {% if usuario_atual and usuario_atual.admin %}
+    <div class="caixa">
+      <b>Área do administrador</b>
+      <a class="botao contorno" href="{{ url_for('editar_produto', id=p.id) }}">Editar produto</a>
+      <form method="post" action="{{ url_for('excluir_produto', id=p.id) }}"
+            onsubmit="return confirm('Retirar esse produto da loja?');">
+        <button class="botao contorno">Excluir produto</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <script>
+    // troca a foto grande quando a pessoa toca numa miniatura
+    var fotoPrincipal = document.getElementById("foto-principal");
+    var miniaturas = document.querySelectorAll(".miniaturas button");
+    for (var i = 0; i < miniaturas.length; i++) {
+      miniaturas[i].addEventListener("click", function () {
+        fotoPrincipal.src = this.dataset.foto;
+        for (var j = 0; j < miniaturas.length; j++) miniaturas[j].classList.remove("ativa");
+        this.classList.add("ativa");
+      });
+    }
+  </script>
 {% endblock %}
 
 {% block rodape %}
